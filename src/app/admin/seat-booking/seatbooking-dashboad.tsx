@@ -177,7 +177,7 @@ export default function SeatBookingDashboard() {
     const monthIndex = months.findIndex(
       (month) => getMonthFormat(month) === selectedMonth,
     );
-    const monthDays = getMonthDays(months[monthIndex].getMonth());
+    const monthDays = getMonthDays(months[monthIndex].getMonth(), months[monthIndex].getFullYear());
     return {
       days: monthDays,
       fromDate: getDateFormat(monthDays[0]),

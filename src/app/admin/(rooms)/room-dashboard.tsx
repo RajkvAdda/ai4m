@@ -36,7 +36,7 @@ export default function RoomDashboard({
     (month) => getMonthFormat(month) === selectedMonth,
   );
 
-  const days = getMonthDays(months[monthNumber].getMonth());
+  const days = getMonthDays(months[monthNumber].getMonth(), months[monthNumber].getFullYear());
   const fromDate = getDateFormat(days[0]);
   const toDate = getDateFormat(days[days.length - 1]);
 

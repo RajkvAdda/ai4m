@@ -264,7 +264,7 @@ export default function Seats() {
     (month) => getMonthFormat(month) === selectedMonth,
   );
 
-  const days = getMonthDays(months[monthNumber].getMonth());
+  const days = getMonthDays(months[monthNumber].getMonth(), months[monthNumber].getFullYear());
   const fromDate = days[0];
   const toDate = days[days.length - 1];
 
