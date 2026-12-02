@@ -52,7 +52,7 @@ export default function LoginPage() {
   }, []);
 
   const handleGoogleSignIn = () => {
-    signIn("google", { callbackUrl: "/" });
+    signIn("google", { callbackUrl: "/seats" });
   };
 
   const handleEmailPasswordLogin = async (e: React.FormEvent) => {
@@ -81,7 +81,7 @@ export default function LoginPage() {
           await Preferences.remove({ key: "savedPassword" });
           await Preferences.remove({ key: "rememberMe" });
         }
-        router.push("/");
+        router.push("/seats");
       }
     } catch {
       setError("An error occurred during login");
