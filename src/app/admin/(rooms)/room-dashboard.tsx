@@ -5,6 +5,7 @@ import {
   getMonthDays,
   getMonthFormat,
   getNameFistKey,
+  formatUserName,
 } from "@/lib/utils";
 
 import React, { useEffect } from "react";
@@ -148,7 +149,7 @@ function BookingDetails({
                   </div>
                   <div className="space-y-1">
                     <div className="bg-emerald-50 p-0.5 pl-2 ">
-                      {user?.name}
+                      {formatUserName(user?.name, user?.refNo)}
                     </div>
                     <div className="bg-emerald-50 p-0.5 pl-2 ">
                       {room?.name}

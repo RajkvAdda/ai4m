@@ -15,6 +15,7 @@ export type IUser = {
   name: string;
   avator: string;
   role: string;
+  refNo?: string;
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -28,6 +29,7 @@ export const userZodSchema = z
     name: z.string().min(1, "Name is required"),
     avator: z.string().optional(),
     role: z.string().min(1, "Role is required"),
+    refNo: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",

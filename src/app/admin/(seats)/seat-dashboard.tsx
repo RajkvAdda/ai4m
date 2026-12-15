@@ -5,6 +5,7 @@ import {
   getMonthDays,
   getMonthFormat,
   getNameFistKey,
+  formatUserName,
 } from "@/lib/utils";
 
 import React, { useEffect, useRef } from "react";
@@ -179,7 +180,7 @@ function BookingDetails({
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col text-xs">
-                <span className="font-medium text-gray-900">{user?.name}</span>
+                <span className="font-medium text-gray-900">{formatUserName(user?.name, user?.refNo)}</span>
                 <span className="text-gray-600">{seat?.name}</span>
                 <span className="text-gray-500">
                   Seat: {booking.seatNumber}

@@ -250,35 +250,47 @@ export default function EditProfilePage({
                   )}
                 </div>
               </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="refNo">Ref No</Label>
+                  <Input
+                    id="refNo"
+                    value={user.refNo ?? ""}
+                    readOnly
+                    disabled
+                    placeholder="Not assigned"
+                  />
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="role" className="flex items-center gap-2">
-                  <Shield className="h-4 w-4" />
-                  Role
-                </Label>
-                <Select
-                  value={watchedRole}
-                  disabled
-                  onValueChange={(value) => {
-                    setValue("role", value, { shouldDirty: true });
-                  }}
-                >
-                  <SelectTrigger
-                    className={errors.role ? "border-red-500" : ""}
+                <div className="space-y-2">
+                  <Label htmlFor="role" className="flex items-center gap-2">
+                    <Shield className="h-4 w-4" />
+                    Role
+                  </Label>
+                  <Select
+                    value={watchedRole}
+                    disabled
+                    onValueChange={(value) => {
+                      setValue("role", value, { shouldDirty: true });
+                    }}
                   >
-                    <SelectValue placeholder="Select your role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {USER_ROLE_OPTIONS.map((role) => (
-                      <SelectItem key={role} value={role}>
-                        {role}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.role && (
-                  <p className="text-sm text-red-500">{errors.role.message}</p>
-                )}
+                    <SelectTrigger
+                      className={errors.role ? "border-red-500" : ""}
+                    >
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {USER_ROLE_OPTIONS.map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {role}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.role && (
+                    <p className="text-sm text-red-500">{errors.role.message}</p>
+                  )}
+                </div>
               </div>
             </CardContent>
           </Card>

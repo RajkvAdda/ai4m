@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Users, Calendar, Check } from "lucide-react";
 import { IUser } from "@/types/user";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getUpcomingWednesdayWeekNumber } from "@/lib/utils";
+import { getUpcomingWednesdayWeekNumber, formatUserName } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const weekdays = [
@@ -260,7 +260,7 @@ export function BookingForm({
                               </div>
                               <div className="flex-1">
                                 <p className="text-sm font-medium">
-                                  {user.name}
+                                  {formatUserName(user.name, user.refNo)}
                                 </p>
                                 <p className="text-xs text-gray-500">
                                   {user.email}

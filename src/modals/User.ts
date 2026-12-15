@@ -10,6 +10,7 @@ const userSchema = new Schema<IUser>(
     name: { type: String, required: true },
     avator: { type: String },
     role: { type: String, required: true, index: true },
+    refNo: { type: String, default: "" },
   },
   {
     timestamps: true,
@@ -22,6 +23,12 @@ userSchema.pre("save", async function (next) {
   }
   next();
 });
+
+// Drop a cached model that predates a schema change (e.g. missing refNo),
+// otherwise Mongoose strict mode silently discards the new field on update.
+if (mongoose.models.User && !mongoose.models.User.schema.path("refNo")) {
+  delete mongoose.models.User;
+}
 
 export const User: Model<IUser> =
   mongoose.models.User || mongoose.model<IUser>("User", userSchema);

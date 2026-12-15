@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { SeatBooking } from "@/modals/(Seat)/SeatBooking";
 import { SeatBookingZodSchema } from "@/types/seat";
+import User from "@/modals/User";
 import { UserActivity } from "@/modals/UserActivity";
 
 export async function GET(request: Request) {
@@ -37,8 +38,17 @@ export async function GET(request: Request) {
       SeatBooking.countDocuments(query).exec(),
     ]);
 
+    // Attach each booker's refNo so the UI can show it next to the name
+    const userIds = [...new Set(bookings.map((b) => b.userId))];
+    const refUsers = await User.find({ id: { $in: userIds } })
+      .select("id refNo")
+      .lean()
+      .exec();
+    const refMap = new Map(refUsers.map((u) => [u.id, u.refNo || ""]));
+    const data = bookings.map((b) => ({ ...b, refNo: refMap.get(b.userId) || "" }));
+
     const response = NextResponse.json({
-      data: bookings,
+      data,
       pagination: {
         page,
         limit,

@@ -49,6 +49,7 @@ export interface ISeatBooking extends Document {
   seatNumber: number;
   userId: string;
   userName: string;
+  refNo?: string;
   avator: string;
   startDate: string;
   endDate: string;

@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -69,6 +70,25 @@ export default function Users({ users }: { users: IUser[] }) {
       toast.error(message);
     } finally {
       setDeletingUserId(null);
+    }
+  };
+
+  const handleRefNoChange = async (user: IUser, refNo: string) => {
+    if (refNo === (user.refNo ?? "")) return;
+    try {
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refNo }),
+      });
+      if (!response.ok) throw new Error("Failed to update ref no");
+      setUsersList((prev) =>
+        prev.map((u) => (u.id === user.id ? { ...u, refNo } : u)),
+      );
+      toast.success(`Ref No updated for ${user.name}`);
+    } catch (error) {
+      console.error("Update refNo error:", error);
+      toast.error("Failed to update ref no");
     }
   };
 
@@ -144,6 +164,7 @@ export default function Users({ users }: { users: IUser[] }) {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
+                    <TableHead>Ref No</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -164,6 +185,20 @@ export default function Users({ users }: { users: IUser[] }) {
                           {user.name}
                         </TableCell>
                         <TableCell className="p-2">{user.email}</TableCell>
+                        <TableCell className="p-1">
+                          <Input
+                            key={`${user.id}-${user.refNo ?? ""}`}
+                            defaultValue={user.refNo ?? ""}
+                            placeholder="Ref No"
+                            className="w-28"
+                            onBlur={(e) =>
+                              handleRefNoChange(user, e.target.value.trim())
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") e.currentTarget.blur();
+                            }}
+                          />
+                        </TableCell>
                         <TableCell className="p-1">
                           <Select
                             value={user.role}

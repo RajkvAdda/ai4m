@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { CalendarOff, Loader, Trash2 } from "lucide-react";
-import { cn, displayDateTime, getDateFormat, isSameDay } from "@/lib/utils";
+import { cn, formatUserName, displayDateTime, getDateFormat, isSameDay } from "@/lib/utils";
 import { isAdminUser } from "@/lib/admin";
 import { IUser } from "@/types/user";
 import {
@@ -179,6 +179,7 @@ export function BookingCalendar({
 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [userActivities, setUserActivities] = useState<IUserActivity[]>([]);
+  const [attendance, setAttendance] = useState<AttendanceDay[]>([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
@@ -216,6 +217,13 @@ export function BookingCalendar({
     }
     return map;
   }, [userActivities]);
+
+  /** "refNo|dateKey" → attendance day */
+  const attendanceLookup = useMemo(() => {
+    const map = new Map<string, AttendanceDay>();
+    for (const d of attendance) map.set(`${d.refNo}|${d.date}`, d);
+    return map;
+  }, [attendance]);
 
   /** dateKey → total bookings that day */
   const dayTotalMap = useMemo(() => {
@@ -340,6 +348,43 @@ export function BookingCalendar({
     );
     if (res.ok) setUserActivities((await res.json())?.data ?? []);
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    const start = format(startDate, "yyyy-MM-dd");
+    const end = format(endDate, "yyyy-MM-dd");
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/attendance?fromDate=${start}&toDate=${end}`,
+        );
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const json = await res.json();
+        const flat: AttendanceDay[] = [];
+        for (const emp of json?.data ?? []) {
+          for (const day of emp.days ?? []) {
+            flat.push({ ...day, refNo: String(emp.refNo) });
+          }
+        }
+        if (!cancelled) setAttendance(flat);
+      } catch (error) {
+        console.error("Error fetching attendance:", error);
+        if (!cancelled) {
+          setAttendance([]);
+          toast({
+            title: "Attendance unavailable",
+            description:
+              error instanceof Error ? error.message : "Could not load attendance",
+            variant: "destructive",
+          });
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate, endDate]);
 
   useEffect(() => {
     fetchCalendarData();
@@ -631,6 +676,15 @@ export function BookingCalendar({
                             onCellClick(user.id, dateKey);
                           }}
                         >
+                          <AttendanceBadge
+                            day={
+                              user.refNo
+                                ? attendanceLookup.get(
+                                    `${user.refNo}|${dateKey}`,
+                                  )
+                                : undefined
+                            }
+                          />
                           <BookingCell
                             isBooked={isBooked}
                             weekend={weekend}
@@ -766,6 +820,44 @@ export function BookingCalendar({
 
 // ─── DateHeaderCell ───────────────────────────────────────────────────────────
 
+type AttendanceDay = {
+  refNo: string;
+  date: string;
+  day: string;
+  firstHalf: string;
+  secondHalf: string;
+  status: string;
+  source: string;
+};
+
+function attendanceColor(code: string) {
+  if (code === "PR") return "bg-green-100 text-green-700";
+  if (code === "AB") return "bg-red-100 text-red-700";
+  if (code === "WO") return "bg-gray-100 text-gray-500";
+  if (code === "WFH") return "bg-blue-100 text-blue-700";
+  return "bg-amber-100 text-amber-700"; // CL and other leave types
+}
+
+function AttendanceBadge({ day }: { day?: AttendanceDay }) {
+  if (!day) return null;
+  const same = day.firstHalf === day.secondHalf;
+  const label = same ? day.firstHalf : `${day.firstHalf}/${day.secondHalf}`;
+  return (
+    <div className="flex justify-center mb-0.5">
+      <span
+        title={`Attendance: ${day.status} (${day.source})`}
+        className={cn(
+          "px-1 rounded text-[9px] leading-3 font-semibold",
+          attendanceColor(day.firstHalf),
+          !same && "ring-1 ring-amber-400",
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
+
 function DateHeaderCell({
   date,
   isHovered,
@@ -879,7 +971,7 @@ function UserBookCancelCell({
         </Badge>
       </HoverCardTrigger>
       <HoverCardContent className="flex w-64 flex-col gap-0.5 bg-white rounded-2xl p-4 shadow-lg border border-gray-200 z-50 max-h-80 overflow-y-auto">
-        <H5>{user.name}&apos;s Activity This Month</H5>
+        <H5>{formatUserName(user.name, user.refNo)}&apos;s Activity This Month</H5>
         {activities.length === 0 ? (
           <p className="text-xs text-gray-500">
             No booking/cancel activity yet.
@@ -941,7 +1033,7 @@ function UserIdentityCell({ user }: { user: IUser }) {
       </Avatar>
       <div className="flex flex-col min-w-0">
         <span className="text-xs sm:text-sm font-medium text-gray-900 truncate w-[100px] sm:w-auto">
-          {user.name}
+          {formatUserName(user.name, user.refNo)}
         </span>
         <span className="text-[10px] sm:text-xs text-gray-500 truncate hidden sm:inline w-[100px] sm:w-auto">
           {user.email}

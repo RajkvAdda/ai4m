@@ -15,6 +15,7 @@ import {
   getDateFormat,
   getIsBeforeDate,
   getNameFistKey,
+  formatUserName,
   getTodayOrNextDate,
   checkSeatAccessAllowed,
 } from "@/lib/utils";
@@ -323,7 +324,7 @@ export default function BookingClient({
                         >
                           {seatNumber as ReactNode}
                         </Badge>
-                        <p>{isBooked?.userName}</p>
+                        <p>{formatUserName(isBooked?.userName, isBooked?.refNo)}</p>
                       </TooltipContent>
                     </Tooltip>
                   </div>

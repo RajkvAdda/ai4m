@@ -99,13 +99,12 @@ export async function PATCH(
     const { id } = await params;
 
     const body = await request.json();
+    await connectToDatabase();
     const userUpadete = await User.findOne({ id: id });
     if (!userUpadete) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    console.log("body", body);
-    await connectToDatabase();
     const updateResult = await User.findByIdAndUpdate(
       userUpadete._id,
       { ...body }, // Prevent changing the id field

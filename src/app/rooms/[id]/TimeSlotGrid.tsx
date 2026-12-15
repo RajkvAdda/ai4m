@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from "react";
-import { cn, generateColorFromId, getNameFistKey } from "@/lib/utils";
+import { cn, generateColorFromId, getNameFistKey, formatUserName } from "@/lib/utils";
 import { formatTime, minutesToTime, timeToMinutes } from "@/lib/utils";
 import { XIcon } from "lucide-react";
 import { IRoom, IRoomBooking } from "@/types/room";
@@ -184,7 +184,9 @@ export const TimeSlotGrid = ({
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <strong className="truncate block">{bookingUser.name}</strong>
+                  <strong className="truncate block">
+                    {formatUserName(bookingUser.name, bookingUser.refNo)}
+                  </strong>
                   <small className="truncate block">
                     {formatTime(slot.booking.startTime)} -{" "}
                     {formatTime(slot.booking.endTime)}

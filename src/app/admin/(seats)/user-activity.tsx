@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { cn, getDateFormat, getNameFistKey } from "@/lib/utils";
+import { cn, getDateFormat, getNameFistKey, formatUserName } from "@/lib/utils";
 
 import React, { useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -81,7 +81,7 @@ export default function UserActivity({
                           </AvatarFallback>
                         </Avatar>
                         <div className="truncate max-w-[100px] sm:max-w-none">
-                          <H6>{userName}</H6>
+                          <H6>{formatUserName(userName, user?.refNo)}</H6>
                         </div>
                       </td>
                       <td className="p-2">

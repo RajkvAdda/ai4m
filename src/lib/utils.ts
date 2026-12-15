@@ -11,6 +11,14 @@ export function getName(fullName: string) {
   return fullName.trim().split(" ");
 }
 
+export function formatUserName(
+  name?: string | null,
+  refNo?: string | null,
+) {
+  const n = name ?? "";
+  return refNo ? `${n} (${refNo})` : n;
+}
+
 export function getNameFistKey(fullName: string) {
   if (!fullName) return "";
   return fullName
