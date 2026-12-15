@@ -360,8 +360,19 @@ export function BookingCalendar({
         );
         if (!res.ok) throw new Error(`status ${res.status}`);
         const json = await res.json();
+        // Upstream may wrap the list in its own envelope (e.g. { data: [...] }).
+        let employees: unknown = json?.data;
+        if (employees && !Array.isArray(employees)) {
+          const inner = employees as Record<string, unknown>;
+          employees =
+            inner.data ?? inner.Data ?? inner.result ?? inner.employees;
+        }
+        if (!Array.isArray(employees)) {
+          console.error("Unexpected attendance payload:", json);
+          throw new Error("Unexpected attendance response format");
+        }
         const flat: AttendanceDay[] = [];
-        for (const emp of json?.data ?? []) {
+        for (const emp of employees) {
           for (const day of emp.days ?? []) {
             flat.push({ ...day, refNo: String(emp.refNo) });
           }
