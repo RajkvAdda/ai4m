@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 // Proxies the Saral attendance API so the credentials stay on the server.
 // GET /api/attendance?fromDate=yyyy-MM-dd&toDate=yyyy-MM-dd
 // The upstream API rejects ranges over 31 days, so longer ranges are split.
+const baseUrl =
+  "https://pay.saral.pro/api/DailyAttendence/relyoniteattendancestatus";
+const requestId =
+  "8j+BuJHTKMukE1Yke+8+1fGXKwiav+k3I+pUIs84D8Iwd4IhxQNpdE5Fcqv1NuLrHCbahLGtQlAY6CWvbM7r3A==";
+const dbs = "UKGdd/8bUi0GVUApF+t4VVF1UH84iSn0KjVT+cjPv38=";
 const MAX_DAYS = 31;
 const DAY_MS = 86_400_000;
 
@@ -41,15 +46,6 @@ export async function GET(request: Request) {
       );
     }
 
-    const baseUrl = process.env.ATTENDANCE_API_URL;
-    const requestId = process.env.ATTENDANCE_REQUEST_ID;
-    const dbs = process.env.ATTENDANCE_DBS;
-    if (!baseUrl || !requestId || !dbs) {
-      return NextResponse.json(
-        { error: "Attendance API is not configured" },
-        { status: 500 },
-      );
-    }
 
     const end = parseIso(toDate);
     const chunks: [Date, Date][] = [];
